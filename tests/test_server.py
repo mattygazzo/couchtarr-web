@@ -131,6 +131,27 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("/api/settings", cookie=old)[0], 401)
         self.assertEqual(self.call("/api/settings", cookie=new)[0], 200)
 
+    def test_config_from_1_0_0_with_gluetun_still_loads(self):
+        cookie = self.setup_password()
+        self.configure(cookie)
+        with open(server.CONFIG_PATH) as fh:
+            old = json.load(fh)
+        old["services"]["gluetun"] = {"enabled": True, "url": self.stack, "apiKey": "k"}
+        with open(server.CONFIG_PATH, "w") as fh:
+            json.dump(old, fh)
+        status, data = self.call("/api/dashboard")
+        self.assertEqual(status, 200)
+        self.assertNotIn("gluetun", data["services"])
+        self.assertTrue(data["services"]["radarr"]["ok"])
+
+    def test_reset_password_keeps_services(self):
+        self.configure(self.setup_password())
+        with mock.patch("builtins.print"):
+            server.cli(["reset-password"])
+        self.assertTrue(self.call("/api/auth")[1]["setup"])
+        self.assertEqual(self.call("/api/setup", {"password": "a new password"})[0], 200)
+        self.assertTrue(self.call("/api/dashboard")[1]["services"]["radarr"]["ok"])
+
     def test_rejects_other_origins_and_bad_input(self):
         self.assertEqual(self.call("/api/setup", {"password": PW}, headers={"Origin": "http://evil.example"})[0], 403)
         for bad in (None, 123456, ["a"] * 8, "short"):

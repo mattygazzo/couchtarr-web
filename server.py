@@ -2,7 +2,7 @@
 """Couchtarr Web - a tiny self-hosted dashboard for the *arr stack.
 
 The browser never talks to the services directly: this server keeps the URLs and
-API keys, queries Radarr / Sonarr / Prowlarr / qBittorrent / Seerr / gluetun and
+API keys, queries Radarr / Sonarr / Prowlarr / qBittorrent / Seerr and
 returns one aggregated JSON document to the dashboard page.
 
 Only the Python standard library is used.
@@ -33,7 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
 CONFIG_PATH = os.path.join(DATA_DIR, "config.json")
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
@@ -48,7 +48,6 @@ SERVICES = {
     "prowlarr": {"label": "Prowlarr", "fields": ["url", "apiKey"], "url": "http://prowlarr:9696"},
     "qbittorrent": {"label": "qBittorrent", "fields": ["url", "username", "password"], "url": "http://qbittorrent:8080"},
     "seerr": {"label": "Seerr", "fields": ["url", "apiKey"], "url": "http://seerr:5055"},
-    "gluetun": {"label": "gluetun", "fields": ["url", "apiKey"], "url": "http://gluetun:8000", "optional": True},
 }
 SECRET_FIELDS = {"apiKey", "password"}
 
@@ -63,7 +62,7 @@ _sessions_lock = threading.Lock()
 def _default_config():
     return {
         "services": {
-            name: {"enabled": not meta.get("optional"), "url": meta["url"],
+            name: {"enabled": True, "url": meta["url"],
                    **{f: "" for f in meta["fields"] if f != "url"}}
             for name, meta in SERVICES.items()
         },
@@ -489,28 +488,9 @@ def collect_seerr():
     return out
 
 
-def collect_gluetun():
-    svc = service_cfg("gluetun")
-    if not svc:
-        return {"configured": False}
-    base = svc["url"].rstrip("/")
-    hdr = {"X-API-Key": svc.get("apiKey", "")} if svc.get("apiKey") else {}
-    ip, err = safe(lambda: cached("gluetun:ip", 30, lambda: get_json(base + "/v1/publicip/ip", hdr)))
-    if err:
-        return {"configured": True, "ok": False, "error": err}
-    out = {"configured": True, "ok": True, "publicIp": ip, "errors": []}
-    vpn, e = safe(lambda: cached("gluetun:vpn", 15, lambda: get_json(base + "/v1/vpn/status", hdr)), {})
-    out["vpnStatus"] = (vpn or {}).get("status")
-    pf, e2 = safe(lambda: cached("gluetun:pf", 30, lambda: get_json(base + "/v1/portforward", hdr)), {})
-    if e2:
-        pf, e2 = safe(lambda: cached("gluetun:pf-old", 30, lambda: get_json(base + "/v1/openvpn/portforwarded", hdr)), {})
-    out["forwardedPort"] = (pf or {}).get("port")
-    return out
-
-
 COLLECTORS = {
     "radarr": collect_radarr, "sonarr": collect_sonarr, "prowlarr": collect_prowlarr,
-    "qbittorrent": collect_qbittorrent, "seerr": collect_seerr, "gluetun": collect_gluetun,
+    "qbittorrent": collect_qbittorrent, "seerr": collect_seerr,
 }
 _pool = ThreadPoolExecutor(max_workers=12)
 
@@ -543,10 +523,6 @@ def test_service(name, svc):
         base, hdr = svc["url"].rstrip("/"), {"X-Api-Key": svc.get("apiKey", "")}
         v = get_json(base + "/api/v1/status", hdr).get("version")
         get_json(base + "/api/v1/request/count", hdr)  # this one needs a valid key
-    elif name == "gluetun":
-        hdr = {"X-API-Key": svc["apiKey"]} if svc.get("apiKey") else {}
-        ip = get_json(svc["url"].rstrip("/") + "/v1/publicip/ip", hdr)
-        v = "public IP %s" % (ip or {}).get("public_ip", "?")
     else:
         raise ServiceError("unknown service")
     return v
@@ -564,7 +540,7 @@ def public_settings(cfg):
     out = {}
     for name, meta in SERVICES.items():
         svc = cfg["services"][name]
-        out[name] = {"label": meta["label"], "fields": meta["fields"], "optional": bool(meta.get("optional")),
+        out[name] = {"label": meta["label"], "fields": meta["fields"],
                      "enabled": svc.get("enabled", False)}
         for f in meta["fields"]:
             if f in SECRET_FIELDS:

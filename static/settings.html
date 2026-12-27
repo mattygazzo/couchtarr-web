@@ -35,6 +35,13 @@
       </div>
       <div class="form-msg" id="auth-msg" role="status"></div>
       <button class="btn primary" type="submit" id="auth-btn">Unlock</button>
+      <details class="forgot" id="forgot">
+        <summary>Forgot the password?</summary>
+        <p>On the server, run these commands (change the name if your container has another one):</p>
+        <pre>docker exec couchtarr-web python server.py reset-password
+docker restart couchtarr-web</pre>
+        <p>Then reload this page to choose a new password. Your services and API keys are kept.</p>
+      </details>
     </form>
 
     <!-- settings -->
@@ -47,7 +54,7 @@
       <div class="card" id="pw-card">
         <div class="card-head"><h2>Access</h2></div>
         <label class="switch access-switch"><input type="checkbox" id="require-login"><span></span>Ask for the password on the dashboard too</label>
-        <p class="help" id="require-login-help">When off, anyone who can reach this page sees the dashboard, including torrent names and the VPN's public IP.</p>
+        <p class="help" id="require-login-help">When off, anyone who can reach this page sees the dashboard, including torrent names and qBittorrent's public IP.</p>
         <form id="pw-form" class="fields-pw">
           <input type="text" name="username" value="couchtarr" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1">
           <div class="svc-card"><div class="fields">

@@ -11,7 +11,6 @@ const FIELD = {
 };
 const HELP = {
   qbittorrent: "WebUI login. If qBittorrent runs behind gluetun, use gluetun's address (e.g. http://gluetun:8080). Leave empty if this container's subnet is whitelisted in qBittorrent (Options → Web UI → Bypass authentication).",
-  gluetun: "Optional. gluetun's control server (port 8000) shows VPN IP, location and forwarded port. Recent versions need an API key set in HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE; without it the dashboard uses qBittorrent's data instead.",
   seerr: "Overseerr / Jellyseerr / Seerr: API key in Settings → General.",
 };
 let state = null;
@@ -34,6 +33,7 @@ async function boot() {
   form.classList.remove("hidden");
   if (data.setup) {
     $("auth-title").textContent = "Welcome";
+    $("forgot").classList.add("hidden");
     $("auth-sub").textContent = "Choose a password to protect the settings page. You can also require it for the dashboard, in Settings.";
     $("pw2-wrap").classList.remove("hidden");
     $("pw").autocomplete = "new-password";
@@ -85,7 +85,7 @@ function renderForm() {
           value="${isSecret ? "" : esc(s[f])}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false"></div>`;
     }).join("");
     return `<section class="card svc-card ${s.enabled ? "" : "disabled"}" id="card-${name}">
-      <div class="card-head"><span class="dot off" id="dot-${name}"></span><h2>${esc(s.label)}</h2>${s.optional ? `<span class="badge">optional</span>` : ""}
+      <div class="card-head"><span class="dot off" id="dot-${name}"></span><h2>${esc(s.label)}</h2>
         <label class="switch"><input type="checkbox" data-svc="${name}" data-f="enabled" ${s.enabled ? "checked" : ""}><span></span>Enabled</label></div>
       ${HELP[name] ? `<p class="help">${esc(HELP[name])}</p>` : ""}
       <div class="fields ${s.fields.length === 3 ? "three" : ""}">${inputs}</div>
@@ -126,7 +126,7 @@ async function test(name, quiet) {
   const ok = r.status === 200 && r.data.ok;
   dot.className = `dot ${ok ? "ok" : "err"}`;
   res.className = `result ${ok ? "ok" : "err"}`;
-  const detail = r.data.detail ? (ok && !String(r.data.detail).startsWith("public") ? `Connected · v${String(r.data.detail).replace(/^v/, "")}` : (ok ? `Connected · ${r.data.detail}` : r.data.detail)) : (r.data.error || "Failed");
+  const detail = r.data.detail ? (ok ? `Connected · v${String(r.data.detail).replace(/^v/, "")}` : r.data.detail) : (r.data.error || "Failed");
   res.innerHTML = `<span>${esc(detail)}</span>`;
   res.title = detail;
 }

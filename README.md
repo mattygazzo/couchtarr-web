@@ -2,7 +2,7 @@
 
 # Couchtarr Web
 
-A small self-hosted dashboard for your \*arr stack: Radarr, Sonarr, Prowlarr, qBittorrent, Seerr and, optionally, gluetun. Downloads, import queue, upcoming releases, indexers, health and disk space on one page.
+A small self-hosted dashboard for your \*arr stack: Radarr, Sonarr, Prowlarr, qBittorrent and Seerr. Downloads, import queue, upcoming releases, indexers, health and disk space on one page.
 
 It is the web companion of [Couchtarr](https://github.com/mattygazzo/Couchtarr) for Android, and works without it.
 
@@ -22,7 +22,9 @@ docker compose up -d
 
 Open `http://your-server:8090`, choose a password and enter the address and API key of each service.
 
-To reach the services by container name (`http://radarr:7878`), put the container on their Docker network, as shown in the comments of the compose file. Otherwise use their LAN address. If qBittorrent runs behind gluetun, its address is gluetun's.
+To reach the services by container name (`http://radarr:7878`), put the container on their Docker network, as shown in the comments of the compose file. Otherwise use their LAN address. If qBittorrent runs behind a VPN container such as gluetun, use that container's address (`http://gluetun:8080`).
+
+The public IP on the dashboard is the one reported by qBittorrent, so it works with any VPN. Older qBittorrent versions don't report it.
 
 > **Choose the password right after the first start.** Until one is set, the first person to open the page can choose it. To avoid that, set `COUCHTARR_PASSWORD` or `COUCHTARR_PASSWORD_FILE`.
 
@@ -39,12 +41,19 @@ To reach the services by container name (`http://radarr:7878`), put the containe
 
 Settings are kept in `/data/config.json`. If you use a bind mount instead of a volume, the folder must be writable by user id 1000.
 
-**Forgot the password?** This removes it; service settings are kept:
+## Forgot the password?
+
+Run these on the server. They remove the password and sign out every browser; your services and API keys are kept:
 
 ```sh
 docker exec couchtarr-web python server.py reset-password
 docker restart couchtarr-web
 ```
+
+Then open `http://your-server:8090/settings` **right away** and choose a new password, because until then anyone on your network can do it.
+
+- **With Portainer:** open the container, then *Console* → *Connect* with `/bin/sh`, run `python server.py reset-password`, and restart the container.
+- **If you set `COUCHTARR_PASSWORD` or `COUCHTARR_PASSWORD_FILE`:** the restart sets that password again, so you can log in with it. To use a different one, change the variable and recreate the container (`docker compose up -d`) after the reset.
 
 ## Security
 
@@ -65,4 +74,4 @@ To publish a version, update `VERSION` in `server.py` and push the matching tag,
 
 ## License
 
-[MIT](LICENSE). The bundled fonts, Inter and Space Grotesk, are under the [SIL Open Font License](licenses/). Written with the help of Claude Code. Not affiliated with Radarr, Sonarr, Prowlarr, qBittorrent, Seerr or gluetun.
+[MIT](LICENSE). The bundled fonts, Inter and Space Grotesk, are under the [SIL Open Font License](licenses/). Written with the help of Claude Code. Not affiliated with Radarr, Sonarr, Prowlarr, qBittorrent or Seerr.

@@ -2,7 +2,7 @@
 
 const REFRESH_MS = 5000;
 const HISTORY = 60;
-const ORDER = ["radarr", "sonarr", "prowlarr", "qbittorrent", "seerr", "gluetun"];
+const ORDER = ["radarr", "sonarr", "prowlarr", "qbittorrent", "seerr"];
 const STUCK = new Set(["stalledDL", "metaDL", "forcedMetaDL", "error", "missingFiles"]);
 const SEEDING = new Set(["uploading", "stalledUP", "forcedUP", "queuedUP"]);
 const DOWNLOADING = new Set(["downloading", "forcedDL", "metaDL", "forcedMetaDL", "stalledDL", "queuedDL", "checkingDL", "allocating", "moving", "checkingResumeData"]);
@@ -121,16 +121,14 @@ function renderTiles(s) {
     tone: stuck ? "warn" : "",
     extra: !live ? "" : stuck ? `<div class="tile-sub"><span class="badge warn">${stuck} stuck</span></div>` : `<div class="tile-sub"><span class="badge ok">nothing stuck</span></div>` });
 
-  const g = s.gluetun || {};
   const status = t.connection_status;
-  const ip = (g.ok && g.publicIp && g.publicIp.public_ip) || t.last_external_address_v4 || "";
-  const where = g.ok && g.publicIp ? [g.publicIp.city, g.publicIp.country].filter(Boolean).join(", ") : "";
-  const port = (g.ok && g.forwardedPort) || q.listenPort;
+  const ip = t.last_external_address_v4 || "";
+  const port = q.listenPort;
   const tone = !live ? "err" : status === "connected" ? "ok" : status === "firewalled" ? "warn" : "err";
   const label = !live ? "Offline" : status === "connected" ? "Connected" : status === "firewalled" ? "Firewalled" : "Disconnected";
   tile($("t-conn"), { label: "Connection", value: label, tone,
-    sub: [ip && `IP ${esc(ip)}`, where && esc(where), port && `port ${esc(port)}`].filter(Boolean).join(" · ") || "–",
-    extra: live ? `<div class="tile-sub">${t.dht_nodes ?? 0} DHT nodes${g.ok && g.vpnStatus ? ` · VPN ${esc(g.vpnStatus)}` : ""}</div>` : "" });
+    sub: [ip && `IP ${esc(ip)}`, port && `port ${esc(port)}`].filter(Boolean).join(" · ") || "–",
+    extra: live ? `<div class="tile-sub">${t.dht_nodes ?? 0} DHT nodes</div>` : "" });
 }
 
 function renderTorrents(s) {
