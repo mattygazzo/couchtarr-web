@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Couchtarr · Settings</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="icon.svg" alt="" width="28" height="28">Couchtarr <small>web</small></a>
+      <div class="spacer"></div>
+      <button class="btn ghost hidden" id="logout" type="button">Log out</button>
+      <a class="btn" href="/">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="narrow">
+    <!-- first run / login -->
+    <form class="card auth-card hidden" id="auth-form" autocomplete="on">
+      <h1 id="auth-title">Settings</h1>
+      <p id="auth-sub">Enter the password.</p>
+      <input type="text" name="username" value="couchtarr" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1">
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" required minlength="6" autocomplete="current-password">
+      </div>
+      <div class="field hidden" id="pw2-wrap">
+        <label for="pw2">Repeat password</label>
+        <input id="pw2" type="password" minlength="6" autocomplete="new-password">
+      </div>
+      <div class="form-msg" id="auth-msg" role="status"></div>
+      <button class="btn primary" type="submit" id="auth-btn">Unlock</button>
+    </form>
+
+    <!-- settings -->
+    <div id="settings" class="hidden">
+      <h1 class="page-title">Settings</h1>
+      <p class="page-sub">URLs and API keys of your services. They are stored only on this server; saved keys are never shown in full.</p>
+      <p class="help">Containers on the same Docker network can be reached by name (e.g. <code>http://radarr:7878</code>); otherwise use the LAN address (e.g. <code>http://192.168.1.10:7878</code>). API keys are under <em>Settings → General</em> in Radarr, Sonarr and Prowlarr, and <em>Settings → General</em> in Seerr.</p>
+      <div class="stack" id="services-form"></div>
+
+      <div class="card" id="pw-card">
+        <div class="card-head"><h2>Access</h2></div>
+        <label class="switch access-switch"><input type="checkbox" id="require-login"><span></span>Ask for the password on the dashboard too</label>
+        <p class="help" id="require-login-help">When off, anyone who can reach this page sees the dashboard, including torrent names and the VPN's public IP.</p>
+        <form id="pw-form" class="fields-pw">
+          <input type="text" name="username" value="couchtarr" autocomplete="username" class="hidden" aria-hidden="true" tabindex="-1">
+          <div class="svc-card"><div class="fields">
+            <div class="field"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" minlength="6" autocomplete="new-password" required></div>
+          </div></div>
+          <div class="form-msg" id="pw-msg" role="status"></div>
+          <button class="btn" type="submit">Change password</button>
+        </form>
+      </div>
+
+      <div class="save-bar">
+        <span class="msg" id="save-msg" role="status">Changes are saved for all services at once.</span>
+        <button class="btn primary" id="save" type="button">Save settings</button>
+      </div>
+      <p class="footer" id="version"></p>
+    </div>
+  </main>
+  <script src="settings.js"></script>
+</body>
+</html>

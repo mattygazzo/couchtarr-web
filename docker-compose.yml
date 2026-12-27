@@ -1,0 +1,27 @@
+services:
+  couchtarr-web:
+    image: ghcr.io/mattygazzo/couchtarr-web:latest
+    container_name: couchtarr-web
+    restart: unless-stopped
+    ports:
+      - 8090:8090
+    environment:
+      - TZ=Etc/UTC
+      # Ask for the password on the dashboard too, not only in Settings.
+      - REQUIRE_LOGIN=true
+      # Optional initial password. Without it, the first visitor chooses one.
+      # - COUCHTARR_PASSWORD=change-me
+    volumes:
+      - couchtarr-web-data:/data
+    # To reach your services by container name (http://radarr:7878), join their
+    # network: uncomment the lines below and set its name (see `docker network ls`).
+    # networks:
+    #   - arr
+
+volumes:
+  couchtarr-web-data:
+
+# networks:
+#   arr:
+#     external: true
+#     name: your_arr_network

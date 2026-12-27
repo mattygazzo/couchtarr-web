@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Couchtarr · Dashboard</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="icon.svg" alt="" width="28" height="28">Couchtarr <small>web</small></a>
+      <div class="spacer"></div>
+      <div class="updated"><span class="pulse" id="pulse"></span><span class="label" id="updated">Loading…</span></div>
+      <a class="btn" href="/settings">Settings</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner"></div>
+
+    <section class="services" id="services" aria-label="Services"></section>
+
+    <section class="grid overview" aria-label="Overview">
+      <div class="tile span-3" id="t-dl"></div>
+      <div class="tile span-3" id="t-ul"></div>
+      <div class="tile span-3" id="t-tor"></div>
+      <div class="tile span-3" id="t-conn"></div>
+
+      <div class="card span-8" id="c-torrents">
+        <div class="card-head">
+          <h2>Downloads</h2><span class="count" id="tor-count">0</span>
+          <div class="filters" role="tablist" aria-label="Filter torrents">
+            <button class="chip on" data-f="active">Active</button>
+            <button class="chip" data-f="stalled">Stuck</button>
+            <button class="chip" data-f="seeding">Seeding</button>
+            <button class="chip" data-f="all">All</button>
+          </div>
+        </div>
+        <div class="torrents" id="torrents"></div>
+      </div>
+
+      <div class="span-4 stack">
+        <div class="card" id="c-health">
+          <div class="card-head"><h2>Health</h2><span class="count" id="health-count">0</span></div>
+          <div class="list" id="health"></div>
+        </div>
+        <div class="card" id="c-indexers">
+          <div class="card-head"><h2>Indexers</h2><span class="right" id="idx-sum"></span></div>
+          <div id="indexers"></div>
+        </div>
+      </div>
+
+      <div class="card span-6" id="c-queue">
+        <div class="card-head"><h2>Import queue</h2><span class="count" id="queue-count">0</span><span class="right">Radarr · Sonarr</span></div>
+        <div class="list" id="queue"></div>
+      </div>
+
+      <div class="card span-6" id="c-upcoming">
+        <div class="card-head"><h2>Upcoming</h2><span class="right">next 14 days</span></div>
+        <div class="list" id="upcoming"></div>
+      </div>
+
+      <div class="card span-6" id="c-library">
+        <div class="card-head"><h2>Library &amp; requests</h2></div>
+        <div class="kv" id="library"></div>
+      </div>
+
+      <div class="card span-6" id="c-storage">
+        <div class="card-head"><h2>Storage</h2></div>
+        <div id="storage"></div>
+      </div>
+    </section>
+
+    <p class="footer">Couchtarr web · refreshes every 5 s</p>
+  </main>
+  <script src="dashboard.js"></script>
+</body>
+</html>
